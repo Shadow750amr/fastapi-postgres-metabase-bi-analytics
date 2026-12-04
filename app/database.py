@@ -3,21 +3,28 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = "sqlite:///./mi_app.db"
 
-# connect_args={"check_same_thread": False} evita errores de concurrencia entre hilos en SQLite + FastAPI
+
 engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+# esto crea la base de conexion entre las tablas y mis clases de python. Se usa en models
 
 class Base(DeclarativeBase):
     pass
 
+# funcion para crear y manejar la conexion hacia la base de datos. se llama como parametro en la funcion del endpoint
 
 def get_db():
     db = SessionLocal()
     try:
         yield db
+    except Exception as e:
+        db.rollback()
+        raise e
     finally:
         db.close()
+
+

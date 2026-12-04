@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-# ahora las clases de pydantic
+# aca se crena las clases de pydantic (api side)
 class UserContract(BaseModel):
-    nombre: str
+    name: str
     email: str
