@@ -1,2 +1,29 @@
-### What
-This is FastApi project (test) for sales data.
+# What
+This is a FastApi project (test) for sales data an users data (all mocked data of course).
+
+# Why
+FastApi is a great tool for microservices: Easy to build, relatively not a high learning curve and a lot of support among developers.
+Also, I really wanted to tried it from a long time ago :]
+
+# What to know
+A lot of ideas and implementation came from the book/guide **Mastering FastAPI with Python: A Practical Guide to High-Performance APIs & Microservices. Prepared by Ayman Alheraki** 
+To whom I send my thanks for taking the time to write and structure this.
+
+# Tools used
+1. FastAPI
+2. Sqlite (planning to migrate to postgres)
+3. Docker (I haven't defined it yet)
+4. Github actions (I haven't defined it yet)
+
+## Data modeling
+Still working on it
+## Modules
+Still working on it
+# ci/cd
+Still working on it
+# Containerization
+Still working on it
+
+
+
+
