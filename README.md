@@ -10,8 +10,10 @@ A lot of ideas and implementation came from the book/guide **Mastering FastAPI w
 To whom I send my thanks for taking the time to write and structure this.
 
 # Tools used
-1. FastAPI
-2. Sqlite (planning to migrate to postgres)
+Not to be repetitive but the tools and its use are listed below:
+1. FastAPI: Backend and microservice framework that enables RestAPI and in this case syncronous requests.
+2. Sqlite: OLTP database (planning to migrate to postgres).
+3. SqlAlchemy: Communicates fastapi with sqlite database using ORM approach and contracts. Allows transactions in between tables.
 3. Docker (I haven't defined it yet)
 4. Github actions (I haven't defined it yet)
 
