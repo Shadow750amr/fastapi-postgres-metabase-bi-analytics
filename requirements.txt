@@ -1,0 +1,5 @@
+fastapi[standard]
+sqlalchemy>=2.1.9
+psycopg2-binary
+python-dotenv
+pydantic
