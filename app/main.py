@@ -3,7 +3,6 @@ from app.routers import users
 from .database import Base,engine,get_db
 
 
-Base.metadata.create_all(engine)
 
 app = FastAPI()
 

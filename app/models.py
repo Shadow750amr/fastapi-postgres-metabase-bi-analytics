@@ -22,5 +22,12 @@ class Email(Base):
 
 
 
+class Sales(Base):
+    __tablename__= "sales"
+    sale_id: Mapped[str] = mapped_column(primary_key=True)
+    amount : Mapped[int] 
+
+
+
 
 
