@@ -1,0 +1,85 @@
+
+services:
+  server:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:8000:8000" # para servir api y entrar en local, revisar config en prod.
+
+  postgres:
+    image: postgres #deberia ser latest?
+    ports:
+      - "127.0.0.1:5432:5432" #igual revisar si esto deberia estar expuesto al local host
+    restart: always
+    # set shared memory limit when using docker compose
+    shm_size: 128mb
+    # or set shared memory limit when deploy via swarm stack
+    #volumes:
+    #  - type: tmpfs
+    #    target: /dev/shm
+    #    tmpfs:
+    #      size: 134217728 # 128*2^20 bytes = 128Mb
+    environment:
+      POSTGRES_USER: metabase #user
+      POSTGRES_DB: metabaseappdb #db
+      POSTGRES_PASSWORD: mysecretpassword #password
+  
+  metabase:
+    image: metabase/metabase:v0.65.8
+    container_name: metabase
+    hostname: metabase
+    volumes:
+      - /dev/urandom:/dev/random:ro
+    ports:
+      - 3000:3000
+    environment:
+      MB_DB_USER: metabase #user
+      MB_DB_DBNAME: metabaseappdb #db
+      MB_DB_PASS: mysecretpassword #password
+      MB_DB_TYPE: postgres #conn type
+      MB_DB_PORT: 5432 #port
+      MB_DB_HOST: postgres #host
+
+    healthcheck:
+      test: curl --fail -I http://localhost:3000/api/health || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+
+
+
+
+# The commented out section below is an example of how to define a PostgreSQL
+# database that your application can use. `depends_on` tells Docker Compose to
+# start the database before your application. The `db-data` volume persists the
+# database data between container restarts. The `db-password` secret is used
+# to set the database password. You must create `db/password.txt` and add
+# a password of your choosing to it before running `docker compose up`.
+#     depends_on:
+#       db:
+#         condition: service_healthy
+#   db:
+#     image: postgres
+#     restart: always
+#     user: postgres
+#     secrets:
+#       - db-password
+#     volumes:
+#       - db-data:/var/lib/postgresql/data
+#     environment:
+#       - POSTGRES_DB=example
+#       - POSTGRES_PASSWORD_FILE=/run/secrets/db-password
+#     expose:
+#       - 5432
+#     healthcheck:
+#       test: [ "CMD", "pg_isready" ]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 5
+# volumes:
+#   db-data:
+# secrets:
+#   db-password:
+#     file: db/password.txt
+
