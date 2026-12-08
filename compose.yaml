@@ -1,10 +1,5 @@
 
 services:
-  server:
-    build:
-      context: .
-    ports:
-      - "127.0.0.1:8000:8000" # para servir api y entrar en local, revisar config en prod.
 
   postgres:
     image: postgres:17-alpine
@@ -13,25 +8,50 @@ services:
     restart: always
     shm_size: 128mb
     volumes:
-    - postgres_data:/var/lib/postgresql/data
-    - ./docker/postgres-init/:/docker-entrypoint-initdb.d/. #manda todo lo del init de postgres al bind mount del container. Es para crear la db de metabase
+    - postgres_data:/var/lib/postgresql/data #lo maneja el container, para persistir data
+    - ./docker/postgres-init/:/docker-entrypoint-initdb.d/ #manda todo lo del init de postgres al bind mount del container. Es para crear la db de metabase
     environment:
       POSTGRES_USER: postgres #user
       POSTGRES_DB: fastapi #db
       POSTGRES_PASSWORD: postgres #password
     healthcheck:
-      test: ["CMD", "pg_isready"]
-      interval: 1m30s
-      timeout: 30s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi"]
+      interval: 5s
+      timeout: 5s
       retries: 5
       start_period: 30s
+  
+
+
+  migrate:  #es un container temporal efimero para ejecutar el update de alembic a las tablas y relaciones, se destruye con restart: no
+      build:
+        context: .
+      command: ["alembic", "upgrade", "head"]
+      environment:
+        DATABASE_URL: "postgresql+psycopg2://postgres:postgres@postgres:5432/fastapi"
+      depends_on:
+        postgres:
+          condition: service_healthy
+      restart: "no"
+
+
+
+  server:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:8000:8000" # para servir api y entrar en local, revisar config en prod.
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   
   metabase:
     image: metabase/metabase:v0.65.8
     container_name: metabase
     hostname: metabase
     volumes:
-      - /dev/urandom:/dev/random:ro
+      - /dev/urandom:/dev/random:ro   # dejar, es recomendacion de metabase
     ports:
       - 3000:3000
     environment:
@@ -41,7 +61,6 @@ services:
       MB_DB_TYPE: postgres #conn type
       MB_DB_PORT: 5432 #port
       MB_DB_HOST: postgres #host
-
     healthcheck:
       test: curl --fail -I http://localhost:3000/api/health || exit 1
       interval: 15s
@@ -51,43 +70,8 @@ services:
       postgres:
         condition: service_healthy
 
-
-volumes: 
+volumes:  #esto permite que se cree el volumen de postgres para persistencia de datos
   postgres_data:
 
 
-
-
-# The commented out section below is an example of how to define a PostgreSQL
-# database that your application can use. `depends_on` tells Docker Compose to
-# start the database before your application. The `db-data` volume persists the
-# database data between container restarts. The `db-password` secret is used
-# to set the database password. You must create `db/password.txt` and add
-# a password of your choosing to it before running `docker compose up`.
-#     depends_on:
-#       db:
-#         condition: service_healthy
-#   db:
-#     image: postgres
-#     restart: always
-#     user: postgres
-#     secrets:
-#       - db-password
-#     volumes:
-#       - db-data:/var/lib/postgresql/data
-#     environment:
-#       - POSTGRES_DB=example
-#       - POSTGRES_PASSWORD_FILE=/run/secrets/db-password
-#     expose:
-#       - 5432
-#     healthcheck:
-#       test: [ "CMD", "pg_isready" ]
-#       interval: 10s
-#       timeout: 5s
-#       retries: 5
-# volumes:
-#   db-data:
-# secrets:
-#   db-password:
-#     file: db/password.txt
 
