@@ -3,7 +3,7 @@ This is a FastApi project (test) for sales data an users data (all mocked data o
 
 # Why
 FastApi is a great tool for microservices: Easy to build, relatively not a high learning curve and a lot of support among developers.
-Also, I really wanted to tried it from a long time ago :]
+Also, I really wanted to tried it from a long time ago.
 
 # What to know
 A lot of ideas and implementation came from the book/guide **Mastering FastAPI with Python: A Practical Guide to High-Performance APIs & Microservices. Prepared by Ayman Alheraki** 
@@ -27,5 +27,15 @@ Still working on it
 Still working on it
 
 
+# Important things to know when working with this repo:
+
+1. First, in order for server and sqlalchemy to read the models, we have to create the tables using alembic, using the following syntax:
+``` bash
+uv run alembic revision --autogenerate -m "init"
+```
+Once the migrations/versions are created we can pack all the app into the container and the migrate service now can be reunned in each new compose.
+
+2. Check the docker/posgres-init folder is mapped into postgres container so the metabase database is created. 
+    Postgres healtcheck is important so the database is created before even starting the metabase service.
 
 

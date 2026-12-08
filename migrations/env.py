@@ -14,7 +14,9 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# add your model's MetaData object here
+
+
+# -------------------- parte del codigo que no depende de allembic init migrations --------------
 # for 'autogenerate' support
 from app.database import Base
 from app import models #redundate pero necesario para que se carguen los modelos
@@ -25,6 +27,9 @@ target_metadata = Base.metadata
 database_url = DATABASE_URL
 if database_url:
     config.set_main_option("sqlalchemy.url", database_url) 
+# ------------------------------------------------------------------------------------------------
+
+
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
