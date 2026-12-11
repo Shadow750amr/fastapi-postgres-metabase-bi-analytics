@@ -34,9 +34,22 @@ Still working on it
 ``` bash
 uv run alembic revision --autogenerate -m "init"
 ```
-Once the migrations/versions are created we can pack all the app into the container and the migrate service now can be reunned in each new compose.
+2. The advice from above also applies to new added columns into models. This is important for alembic to update tables in postgres. In this order, after every new column addition or change, we must apply the following commands:
 
-2. Check the docker/posgres-init folder is mapped into postgres container so the metabase database is created. 
+``` bash
+uv run alembic revision --autogenerate -m "init"
+```
+to verify the schemas and changes to be applied
+
+``` bash
+uv run alembic upgrade head
+```
+to actually apply those changes into postgres
+
+Make sure to check what specific operation is alembic planning to execute by checking the migrations/versions/ specific hash to make sure everything is ok before executing the upgrade head command. Important thing to know is that renamed columns execute a drop column add column statement.
+
+
+3. Check the docker/posgres-init folder is mapped into postgres container so the metabase database is created. 
     Postgres healtcheck is important so the database is created before even starting the metabase service.
 
 
