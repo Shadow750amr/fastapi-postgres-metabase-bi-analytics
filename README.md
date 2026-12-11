@@ -8,6 +8,7 @@ Also, I really wanted to tried it from a long time ago.
 # What to know
 A lot of ideas and implementation came from the book/guide **Mastering FastAPI with Python: A Practical Guide to High-Performance APIs & Microservices. Prepared by Ayman Alheraki** 
 To whom I send my thanks for taking the time to write and structure this.
+You may notice that there is a lot of best practices not being followed here (like passwords and repetitive code). This is intentional and I'm aware of this, this is only a test project.
 
 # Tools used
 Not to be repetitive but the tools and its use are listed below:
