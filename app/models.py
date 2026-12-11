@@ -13,7 +13,10 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True) #unique is already set by default
     name: Mapped[str] = mapped_column(String(30))
     emails_join : Mapped[list["Email"]] = relationship(back_populates="users_join")
-    date: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=True,)
+    date: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=True,) 
+    #server default le dice a postgres que se encargue de los upsert de la fecha
+    # cuidado con el renombrado de columnas:
+        #  por default las anteriores se eliminan de modo que renombrado de columnas genera: ALTER TABLE DROP COLUMN y ALTER TABLE ADD COLUMN
 
 
 class Email(Base):
