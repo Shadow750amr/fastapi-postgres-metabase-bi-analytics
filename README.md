@@ -43,6 +43,13 @@ Not to be repetitive but the tools are listed below:
 
 
 
+# Challenges of this project
+
+Working with analytical querys directly in postgres would add some overhead to the database, at least not in the beggining but when the system start to grow. Some considerations:
+- Adding a read only database (read replica) may be a good fit.
+- By using views (either materialized or normal views), these can reduced overhead when working with joins and heavy aggregations, but these only works for non near real time visualizations.
+- Decoupled services, like CDC or streaming services (eg. kafka) may be agood fit when more complex and more advanced BI features are intend to be applied.
+
 
 ## Data modeling
 Still working on it
