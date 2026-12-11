@@ -1,22 +1,48 @@
 # What
-This is a FastApi project (test) for sales data an users data (all mocked data of course).
-
+This is a FastAPI+Metabase+PostgreSQL project for BI and analytics.
 # Why
 FastApi is a great tool for microservices: Easy to build, relatively not a high learning curve and a lot of support among developers.
-Also, I really wanted to tried it from a long time ago.
+Metabase is a powerful open source tool (AGPL v3) for BI and analytics.
+Postgres is one of the most reliable, escalable and used databases for oltp data with some incredible analytics power.
+Also, I really wanted to tried this trident from a long time ago.
+# How
+FastAPI runs as backend exposing different REST endpoints that accept http methods (in this case GET and POST only). This is important because this is an active service that can receive data from a wide variety of data sources such a poin of sale (POS), ERPs or directly through the terminal.
+
+| Method | Endpoint | Description | Auth |
+| :--- | :--- | :--- | :---: |
+| `POST` | `/users` | Creation of new user | Not yet |
+| `GET` | `/users/{id}` | List a specific user | Not yet|
+
+
+how a user is created through the terminal
+``` bash
+ curl -X POST http://localhost:8000/users \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Marco Antonio Ramirez", "email": "myemail@gmail.com"}'
+```
+
+Now, every time a new customer sends his data, it is then stored in a postgreSQL table 'users'.
+With little to none of delay (depends on the query itself), once the transaction is commited into postgres (and based on the type of the resource being queried) metabase has instant access to the downstream data. This is why metabase is so useful for tracking systems, monitoring, BI and analytics.
+
+This is an example of how useful metabase is to show simple but efficient metrics for users subscriptions in near real time:
+
+![alt text](image.png)
 
 # What to know
 A lot of ideas and implementation came from the book/guide **Mastering FastAPI with Python: A Practical Guide to High-Performance APIs & Microservices. Prepared by Ayman Alheraki** 
 To whom I send my thanks for taking the time to write and structure this.
-You may notice that there is a lot of best practices not being followed here (like passwords and repetitive code). This is intentional and I'm aware of this, this is only a test project.
+You may notice that there is a lot of best practices not being followed here (like passwords and repetitive code). This is intentional and I'm aware of this (working on this).
 
-# Tools used
-Not to be repetitive but the tools and its use are listed below:
+# Tools and libraries used
+Not to be repetitive but the tools are listed below:
 1. FastAPI: Backend and microservice framework that enables RestAPI and in this case syncronous requests.
-2. Sqlite: OLTP database (planning to migrate to postgres).
+2. Postgres: OLTP database and query engine for analytics.
 3. SqlAlchemy: Communicates fastapi with sqlite database using ORM approach and contracts. Allows transactions in between tables.
-3. Docker (I haven't defined it yet)
+3. Docker: Containerized application that runs all three services.
 4. Github actions (I haven't defined it yet)
+
+
+
 
 ## Data modeling
 Still working on it
