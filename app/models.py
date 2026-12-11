@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Mapped,mapped_column,relationship
-from sqlalchemy import ForeignKey,String
+from sqlalchemy import ForeignKey,String,func,DateTime  # DateTime con T mayuscula xddd
 from .database import Base
+from datetime import datetime
+
 
 
 # aca se crean las tablas de sqlalchemy
@@ -11,6 +13,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True) #unique is already set by default
     name: Mapped[str] = mapped_column(String(30))
     emails_join : Mapped[list["Email"]] = relationship(back_populates="users_join")
+    date: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=True,)
 
 
 class Email(Base):
