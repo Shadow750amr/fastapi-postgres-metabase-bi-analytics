@@ -1,10 +1,15 @@
 from fastapi import APIRouter,Depends,HTTPException
 from app.schemas import UserContract
-from app.models import Email,User
+from app.models import Email,User,Token
 from app.database import get_db
 from sqlalchemy import text
+from app.security import authenticate_user,create_access_token,get_current_active_user
+from fastapi.security import status
+from typing import Annotated
+from datetime import timedelta
+from app.config import Settings
 
-# Creas el router en lugar de usar 'app'
+# Creamos el router en lugar de usar 'app'
 router = APIRouter(prefix="/users", tags=["Users"]) # prefix es para todos los endpoints, tags es para agrupar en doc
 
 
@@ -26,3 +31,45 @@ def get_users(id:int,db=Depends(get_db)):
         return  HTTPException(status_code=401)
     else:
         return db.query(User).filter(User.id==id).first()
+
+
+
+
+
+fake_users_db = {
+    "johndoe": {
+        "username": "johndoe",
+        "full_name": "John Doe",
+        "email": "johndoe@example.com",
+        "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
+        "disabled": False,
+    }
+}
+
+
+
+@router.post("/token")
+def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],) -> Token:
+    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=Settings.access_token_expire_minutes)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return Token(access_token=access_token, token_type="bearer")
+
+
+
+@router.get("/me")
+async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)],) -> User:
+    return current_user
+
+
+@router.get("/me/items/")
+def read_own_items(current_user: Annotated[User, Depends(get_current_active_user)],):
+    return [{"item_id": "Foo", "owner": current_user.username}]

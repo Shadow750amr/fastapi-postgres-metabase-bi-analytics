@@ -17,7 +17,7 @@ class User(Base):
     #server default le dice a postgres que se encargue de los upsert de la fecha
     # cuidado con el renombrado de columnas:
         #  por default las anteriores se eliminan de modo que renombrado de columnas genera: ALTER TABLE DROP COLUMN y ALTER TABLE ADD COLUMN
-
+    hashed_password: Mapped[str]
 
 class Email(Base):
     __tablename__= "emails"
@@ -32,8 +32,6 @@ class Sales(Base):
     __tablename__= "sales"
     sale_id: Mapped[str] = mapped_column(primary_key=True)
     amount : Mapped[int] 
-
-
 
 
 
