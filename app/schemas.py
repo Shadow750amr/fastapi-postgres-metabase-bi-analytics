@@ -1,13 +1,13 @@
 from pydantic import BaseModel
 
-# aca se crena las clases de pydantic (api side)
+# aca se crena las clases de pydantic (api side). Tiene el formato que recibe y/o manda el cliente
 
-# lo que envia el cliente
+# lo que envia el cliente, para add_usuario
 class UserCreate(BaseModel):
     name: str
     email: str
     password: str
-# lo que se le devuelve al cliente, omite password
+# lo que se le devuelve al cliente, omite password por seguridad y buenas practicas
 class UserOutput(BaseModel):
     name: str
     email: str
