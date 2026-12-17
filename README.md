@@ -4,7 +4,9 @@ This is a FastAPI+Metabase+PostgreSQL project for BI and analytics.
 FastApi is a great tool for microservices: Easy to build, relatively not a high learning curve and a lot of support among developers.
 Metabase is a powerful open source tool (AGPL v3) for BI and analytics.
 Postgres is one of the most reliable, escalable and used databases for oltp data with some incredible analytics power.
-Also, I really wanted to tried this trident from a long time ago.
+Having this trident working all along, we can build powerful applications such as web apps working with transactions like sales, inventory, and others, bringing not only the benefits of a web app and transactions, but also a tracking and embeded monitoring system for BI implementation.
+At the end of the day, the scope of this project is to build an entire application for SMEs (Small Medium Enterprises), making them save a lot of money in implementation by using open-source technologies.
+
 # How
 FastAPI runs as backend exposing different REST endpoints that accept http methods (in this case GET and POST only). This is important because this is an active service that can receive data from a wide variety of data sources such a poin of sale (POS), ERPs or directly through the terminal.
 
