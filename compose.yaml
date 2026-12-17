@@ -48,6 +48,7 @@ services:
         condition: service_completed_successfully
     env_file:
       - .env
+    restart: always
 
   
   metabase:
@@ -73,6 +74,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    restart: always
 
 volumes:  #esto permite que se cree el volumen de postgres para persistencia de datos
   postgres_data:

@@ -26,7 +26,15 @@ password_hash = PasswordHash.recommended()
 #genera un dummy hash para implementacion de logica de revisado, es indispensable para hacer que todos los intentos tengas el mismo tiempo de ejecucion
 DUMMY_HASH = password_hash.hash("dummypassword")
 
+# documenta un endpoint a donde se va mandar los usuarios a obtener token, no crea el endpoint
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+
+# inicializa el settings para obtener .env
+
+settings = Settings()
+
+
 
 
 # convierte la contraseña a hash con argon2 (funcion password_hash), no se puede deshacer
@@ -40,12 +48,20 @@ def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
 
 
-def get_user(name: str,db = Depends(get_db)):
-    result = db.query(User).filter(User.name == name).first
+
+
+
+
+# trae el user de la base de datos
+
+def get_user(db,name: str):
+    result = db.query(User).filter(User.name == name).first()
     return result
 
+
+# autentica si el user esta en la base de datos, poniendo como "candado" el que se revise una clave dummy, con esto todas las sutenticaciones toman el mismo tiempo promedio.
 def authenticate_user(db, name: str, password: str):
-    user = get_user(db, name)
+    user = get_user(db=db,name=name)
     if not user:
         verify_password(password, DUMMY_HASH)
         return False
@@ -54,6 +70,8 @@ def authenticate_user(db, name: str, password: str):
     return user
 
 
+
+# crea el access token
 def create_access_token(data: dict, expires_delta: timedelta | None = None):
     to_encode = data.copy()
     if expires_delta:
@@ -61,8 +79,10 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     else:
         expire = datetime.now(UTC) + timedelta(minutes=15)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, Settings.secret_key, algorithm=Settings.algorithm)
+    encoded_jwt = jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
     return encoded_jwt
+
+
 
 
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
@@ -95,3 +115,5 @@ def get_current_active_user(
 
 
 
+if __name__ == "__main__":
+    get_user("marquitos7",get_db())

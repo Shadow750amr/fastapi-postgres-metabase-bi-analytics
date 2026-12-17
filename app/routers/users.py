@@ -16,10 +16,14 @@ from app.security import get_password_hash,authenticate_user,create_access_token
 from app.config import Settings
 from app.schemas import UserCreate,Token,UserOutput
 from app.models import Email,User
+from sqlalchemy.orm import Session
 
 # Creamos el router en lugar de usar 'app'
 router = APIRouter(prefix="/users", tags=["Users"]) # prefix es para todos los endpoints, tags es para agrupar en doc
 
+# instanciamos los settings que nos permitan acceder al .env
+
+settings = Settings()
 
 # creacion de usuarios, request body lleva user (nombre del usuario), email y password. Genera automaticamente: id (user_id) y date
 # valida que el usuario ya exista (con el email)
@@ -33,9 +37,11 @@ def add_usuario(user:UserCreate,db=Depends(get_db)):
         db.add(new_row)
         db.commit()
 
-
+# andpoint para solicitar el token del usuario
+# Lo que hace es que encuentra al usuario en la db, luego toma su contrseña,
+#  le aplica de nuevo el hashing con argon2 y lo compara con el hash guardado, luego suelta el token si el usuario y contrasñea es correcto.
 @router.post("/token")
-def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],db=Depends(get_db)) -> Token:
+def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],db:Session =Depends(get_db)) -> Token:
     user = authenticate_user(db, form_data.username, form_data.password)
     if not user:
         raise HTTPException(
@@ -43,9 +49,9 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    access_token_expires = timedelta(minutes=Settings.access_token_expire_minutes)
+    access_token_expires = timedelta(minutes=int(settings.access_token_expire_minutes))
     access_token = create_access_token(
-        data={"sub": user.username}, expires_delta=access_token_expires
+        data={"sub": user.name}, expires_delta=access_token_expires
     )
     return Token(access_token=access_token, token_type="bearer")
 
