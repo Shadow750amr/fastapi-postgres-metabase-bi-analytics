@@ -1,28 +1,53 @@
-from fastapi import APIRouter,Depends,HTTPException
-from app.schemas import UserContract
-from app.models import Email,User,Token
-from app.database import get_db
+#fastapi
+from fastapi import APIRouter,Depends,HTTPException,status
+from fastapi.security import OAuth2PasswordRequestForm
+
+#orm
 from sqlalchemy import text
-from app.security import authenticate_user,create_access_token,get_current_active_user
-from fastapi.security import status
+
+# utilidades varias
 from typing import Annotated
 from datetime import timedelta
+
+
+# propias
+from app.database import get_db
+from app.security import get_password_hash,authenticate_user,create_access_token,get_current_active_user
 from app.config import Settings
+from app.schemas import UserCreate,Token,UserOutput
+from app.models import Email,User
 
 # Creamos el router en lugar de usar 'app'
 router = APIRouter(prefix="/users", tags=["Users"]) # prefix es para todos los endpoints, tags es para agrupar en doc
 
 
-
+# creacion de usuarios, request body lleva user (nombre del usuario), email y password. Genera automaticamente: id (user_id) y date
+# valida que el usuario ya exista (con el email)
 @router.post("",status_code=201)
-def add_usuario(user:UserContract,db=Depends(get_db)):
+def add_usuario(user:UserCreate,db=Depends(get_db)):
     check_for_user = db.query(Email).filter(user.email == Email.email).first()
     if check_for_user:
         raise HTTPException(status_code=409,detail="User already exists in database pls pick another mail")
     if not check_for_user:
-        new_row = User(name = user.name,emails_join=[Email(email=user.email)])
+        new_row = User(name = user.name,hashed_password=get_password_hash(user.password),emails_join=[Email(email=user.email)])
         db.add(new_row)
         db.commit()
+
+
+@router.post("/token")
+def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],db=Depends(get_db)) -> Token:
+    user = authenticate_user(db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=Settings.access_token_expire_minutes)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return Token(access_token=access_token, token_type="bearer")
 
 
 @router.get("/{id}")
@@ -48,25 +73,11 @@ fake_users_db = {
 
 
 
-@router.post("/token")
-def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],) -> Token:
-    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    access_token_expires = timedelta(minutes=Settings.access_token_expire_minutes)
-    access_token = create_access_token(
-        data={"sub": user.username}, expires_delta=access_token_expires
-    )
-    return Token(access_token=access_token, token_type="bearer")
 
 
 
 @router.get("/me")
-async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)],) -> User:
+async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)],) -> UserOutput:
     return current_user
 
 

@@ -1,21 +1,38 @@
+#fastapi
+from fastapi import Depends, HTTPException, status
+
+
+
+#utilidades
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
+
+#seguridad
+from fastapi.security import OAuth2PasswordBearer # para poder redirigir hacia token
 import jwt #generacion del token dada la sesion del usuario
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm # para poder redirigir hacia token
 from jwt.exceptions import InvalidTokenError #excepciones
 from pwdlib import PasswordHash # generacion del hash de la contraseña para guardar en db
+
+# propios
+from app.database import get_db # para traer el usuario
 from app.schemas import TokenData,UserOutput
 from app.config import Settings
+from app.models import User  # Adjust import to match your User ORM model
 
-
-
+#hashing de contraseña
 password_hash = PasswordHash.recommended()
 
+#genera un dummy hash para implementacion de logica de revisado, es indispensable para hacer que todos los intentos tengas el mismo tiempo de ejecucion
 DUMMY_HASH = password_hash.hash("dummypassword")
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+
+# convierte la contraseña a hash con argon2 (funcion password_hash), no se puede deshacer
+
+def get_password_hash(password):
+    return password_hash.hash(password)
 
 
 
@@ -23,18 +40,12 @@ def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
 
 
-def get_password_hash(password):
-    return password_hash.hash(password)
+def get_user(name: str,db = Depends(get_db)):
+    result = db.query(User).filter(User.name == name).first
+    return result
 
-
-def get_user(db, username: str):
-    if username in db:
-        user_dict = db[username]
-        return UserOutput(**user_dict)
-
-
-def authenticate_user(fake_db, username: str, password: str):
-    user = get_user(fake_db, username)
+def authenticate_user(db, name: str, password: str):
+    user = get_user(db, name)
     if not user:
         verify_password(password, DUMMY_HASH)
         return False
