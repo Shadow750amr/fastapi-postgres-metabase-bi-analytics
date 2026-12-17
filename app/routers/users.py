@@ -42,7 +42,7 @@ def add_usuario(user:UserCreate,db=Depends(get_db)):
 #  le aplica de nuevo el hashing con argon2 y lo compara con el hash guardado, luego suelta el token si el usuario y contrasñea es correcto.
 @router.post("/token")
 def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],db:Session =Depends(get_db)) -> Token:
-    user = authenticate_user(db, form_data.username, form_data.password)
+    user = authenticate_user(db=db, name=form_data.username, password=form_data.password)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -56,31 +56,6 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
     return Token(access_token=access_token, token_type="bearer")
 
 
-@router.get("/{id}")
-def get_users(id:int,db=Depends(get_db)):
-    if not id:
-        return  HTTPException(status_code=401)
-    else:
-        return db.query(User).filter(User.id==id).first()
-
-
-
-
-
-fake_users_db = {
-    "johndoe": {
-        "username": "johndoe",
-        "full_name": "John Doe",
-        "email": "johndoe@example.com",
-        "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
-        "disabled": False,
-    }
-}
-
-
-
-
-
 
 @router.get("/me")
 async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)],) -> UserOutput:
@@ -89,4 +64,12 @@ async def read_users_me(current_user: Annotated[User, Depends(get_current_active
 
 @router.get("/me/items/")
 def read_own_items(current_user: Annotated[User, Depends(get_current_active_user)],):
-    return [{"item_id": "Foo", "owner": current_user.username}]
+    return [{"item_id": "Foo", "owner": current_user.name}]
+
+
+@router.get("/{id}")
+def get_users(id:int,db=Depends(get_db)):
+    if not id:
+        return  HTTPException(status_code=401)
+    else:
+        return db.query(User).filter(User.id==id).first()

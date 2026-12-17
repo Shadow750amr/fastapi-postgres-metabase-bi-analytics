@@ -1,6 +1,6 @@
 #fastapi
 from fastapi import Depends, HTTPException, status
-
+from sqlalchemy.orm import Session
 
 
 #utilidades
@@ -27,7 +27,7 @@ password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
 
 # documenta un endpoint a donde se va mandar los usuarios a obtener token, no crea el endpoint
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/token")
 
 
 # inicializa el settings para obtener .env
@@ -43,12 +43,10 @@ def get_password_hash(password):
     return password_hash.hash(password)
 
 
-
+# verifica el password con el hashed password, es para obtener el token y autenticar al usuario.
+# Lo que hace es vuelve a convetir el password del usuario con argon2 y lo manda a comprar con el hash guardado en la db, si coincide, se aplica a autenticate user
 def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
-
-
-
 
 
 
@@ -85,21 +83,21 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 
 
 
-def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+def get_current_user(token: Annotated[str, Depends(oauth2_scheme)],db: Annotated[Session,Depends(get_db)]):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, Settings.secret_key, algorithms=[Settings.algorithm])
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
         username = payload.get("sub")
         if username is None:
             raise credentials_exception
         token_data = TokenData(username=username)
     except InvalidTokenError:
         raise credentials_exception
-    user = get_user(fake_users_db, username=token_data.username)
+    user = get_user(db=db, name=token_data.username)
     if user is None:
         raise credentials_exception
     return user
@@ -108,12 +106,12 @@ def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
 def get_current_active_user(
     current_user: Annotated[UserOutput, Depends(get_current_user)],
 ):
-    if current_user.disabled:
+    if current_user.is_current:
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
 
 
-
+'''
 if __name__ == "__main__":
-    get_user("marquitos7",get_db())
+'''

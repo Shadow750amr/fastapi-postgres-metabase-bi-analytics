@@ -11,6 +11,7 @@ class UserCreate(BaseModel):
 class UserOutput(BaseModel):
     name: str
     email: str
+    is_current: bool
 
 # seguridad
 # clase base de token, devuelve al cliente

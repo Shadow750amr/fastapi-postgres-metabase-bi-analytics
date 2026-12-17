@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped,mapped_column,relationship
-from sqlalchemy import ForeignKey,String,func,DateTime  # DateTime con T mayuscula xddd
+from sqlalchemy import ForeignKey,String,func,DateTime,Boolean  # DateTime con T mayuscula xddd
 from .database import Base
 from datetime import datetime
 
@@ -18,6 +18,7 @@ class User(Base):
     # cuidado con el renombrado de columnas:
         #  por default las anteriores se eliminan de modo que renombrado de columnas genera: ALTER TABLE DROP COLUMN y ALTER TABLE ADD COLUMN
     hashed_password: Mapped[str]
+    is_current: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
 class Email(Base):
     __tablename__= "emails"
