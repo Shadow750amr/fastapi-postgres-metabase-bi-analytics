@@ -8,12 +8,13 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "alembic>=1.20.1",
+    "alembic",
     "fastapi[all]",
-    "psycopg2-binary>=2.9.13",
-    "pwdlib[argon2]>=0.4.2",
-    "pyjwt>=2.15.1",
-    "sqlalchemy>=2.1.9",
+    "psycopg2-binary",
+    "pwdlib[argon2]",
+    "pyJWT",
+    "sqlalchemy",
+    "pydantic"
 ]
 
 [tool.uv]
