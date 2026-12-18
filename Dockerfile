@@ -27,5 +27,6 @@ RUN uv sync --locked
 # Expose the port that the application listens on.
 EXPOSE 8000
 
-# Run the application.
-CMD ["fastapi", "run", "app/main.py", "--port" ,"8000"]
+# Run the application
+
+CMD  ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

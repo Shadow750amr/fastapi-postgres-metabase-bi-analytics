@@ -26,7 +26,7 @@ services:
   migrate:  #es un container temporal efimero para ejecutar el update de alembic a las tablas y relaciones, se destruye con restart: no
       build:
         context: .
-      command: ["alembic", "upgrade", "head"]
+      command: uv run alembic upgrade head
       environment:
         DATABASE_URL: "postgresql+psycopg2://postgres:postgres@postgres:5432/fastapi"
       depends_on:

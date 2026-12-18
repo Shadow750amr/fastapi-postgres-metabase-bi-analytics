@@ -58,13 +58,10 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
 
 
 @router.get("/me")
-async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)],) -> UserOutput:
+async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)]):  #ojo, tambien puede devolver  -> UserOutput y valida el esquema de salida
     return current_user
 
 
-@router.get("/me/items/")
-def read_own_items(current_user: Annotated[User, Depends(get_current_active_user)],):
-    return [{"item_id": "Foo", "owner": current_user.name}]
 
 
 @router.get("/{id}")

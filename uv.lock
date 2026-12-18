@@ -476,18 +476,20 @@ dependencies = [
     { name = "fastapi", extra = ["all"] },
     { name = "psycopg2-binary" },
     { name = "pwdlib", extra = ["argon2"] },
+    { name = "pydantic" },
     { name = "pyjwt" },
     { name = "sqlalchemy" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "alembic", specifier = ">=1.20.1" },
+    { name = "alembic" },
     { name = "fastapi", extras = ["all"] },
-    { name = "psycopg2-binary", specifier = ">=2.9.13" },
-    { name = "pwdlib", extras = ["argon2"], specifier = ">=0.4.2" },
-    { name = "pyjwt", specifier = ">=2.15.1" },
-    { name = "sqlalchemy", specifier = ">=2.1.9" },
+    { name = "psycopg2-binary" },
+    { name = "pwdlib", extras = ["argon2"] },
+    { name = "pydantic" },
+    { name = "pyjwt" },
+    { name = "sqlalchemy" },
 ]
 
 [[package]]
