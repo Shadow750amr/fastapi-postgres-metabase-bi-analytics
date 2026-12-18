@@ -82,7 +82,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 
 
 
-
+#valida que el token generado en memoria este disponible o que el usuario este en la base de datos, otra forma devuelve el user
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)],db: Annotated[Session,Depends(get_db)]):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -102,7 +102,7 @@ def get_current_user(token: Annotated[str, Depends(oauth2_scheme)],db: Annotated
         raise credentials_exception
     return user
 
-
+# aca solo se hace una validacion rapida para descartar usuarios invalidos o que esten inactivos
 def get_current_active_user(
     current_user: Annotated[UserOutput, Depends(get_current_user)],
 ):
