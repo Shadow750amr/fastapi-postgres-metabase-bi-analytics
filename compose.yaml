@@ -26,7 +26,7 @@ services:
   migrate:  #es un container temporal efimero para ejecutar el update de alembic a las tablas y relaciones, se destruye con restart: no
       build:
         context: .
-      command: ["alembic", "upgrade", "head"]
+      command: uv run alembic upgrade head
       environment:
         DATABASE_URL: "postgresql+psycopg2://postgres:postgres@postgres:5432/fastapi"
       depends_on:
@@ -47,7 +47,7 @@ services:
       migrate:
         condition: service_completed_successfully
     env_file:
-      - .env
+      - api.env
     restart: always
 
   
@@ -75,6 +75,19 @@ services:
       postgres:
         condition: service_healthy
     restart: always
+  
+  redis:
+    image: redis:latest
+    ports:
+      - "127.0.0.1:6379:6379"
+    env_file:
+    - redis.env 
+  
+  workers:
+    build:
+      context: .
+    command: uv run rq worker default --url redis://redis:6379
+
 
 volumes:  #esto permite que se cree el volumen de postgres para persistencia de datos
   postgres_data:

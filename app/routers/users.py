@@ -18,6 +18,20 @@ from app.schemas import UserCreate,Token,UserOutput
 from app.models import Email,User
 from sqlalchemy.orm import Session
 
+
+# redis
+from redis import Redis
+from rq.job import Job
+from rq import Queue
+from app.tasks import add_product_to_file
+
+redis_conn = Redis('redis', 6379)
+q = Queue(connection=redis_conn)
+
+def venta(producto):
+    return producto.upper()
+
+
 # Creamos el router en lugar de usar 'app'
 router = APIRouter(prefix="/users", tags=["Users"]) # prefix es para todos los endpoints, tags es para agrupar en doc
 
@@ -58,17 +72,42 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
 
 
 @router.get("/me")
-async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)],) -> UserOutput:
+async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)]):  #ojo, tambien puede devolver  -> UserOutput y valida el esquema de salida
     return current_user
 
 
-@router.get("/me/items/")
-def read_own_items(current_user: Annotated[User, Depends(get_current_active_user)],):
-    return [{"item_id": "Foo", "owner": current_user.name}]
 
 
+<<<<<<< HEAD
 @router.get("/id/{name}")
 def get_number(current_user: Annotated[User, Depends(get_current_active_user)],db: Annotated[Session,Depends(get_db)],user:UserCreate):
     query = db.query(User.id).filter( user.name == name).first()
     return query
     
+=======
+@router.get("/{id}")
+def get_users(id:int,db=Depends(get_db)):
+    if not id:
+        return  HTTPException(status_code=401)
+    else:
+        return db.query(User).filter(User.id==id).first()
+
+
+
+@router.post("/orders/producto/{producto}")
+def add_order(producto : str):
+    # Encola el trabajo en segundo plano y responde de inmediato
+    job = q.enqueue(add_product_to_file,producto)
+    return {"job_id": job.id, "status": job.get_status()}
+
+
+@router.get("/orders/{order_id}")
+def get_job_status(order_id: str):
+    # Consulta el estado y resultado en Redis usando el ID
+    job = Job.fetch(order_id, connection=redis_conn)
+    return {
+        "job_id": job.id,
+        "status": job.get_status(),
+        "result": job.return_value(),  # None mientras no termine
+    }
+>>>>>>> origin/main

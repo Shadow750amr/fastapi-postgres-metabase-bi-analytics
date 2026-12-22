@@ -10,3 +10,5 @@ wheels/
 .venv
 *.db
 .env
+redis.env
+api.env

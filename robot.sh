@@ -7,8 +7,9 @@ TIMESTAMP_ISO="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 PAYLOAD=$(cat <<EOF
 {
-  "name": "User_${ID_UNICO}",
-  "email": "user_${ID_UNICO}"
+  "name": "user_${ID_UNICO}",
+  "email": "user_${ID_UNICO}",
+  "password": "user_${ID_UNICO}"
 }
 EOF
 )
