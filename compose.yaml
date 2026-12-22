@@ -43,9 +43,9 @@ services:
       - "127.0.0.1:8000:8000" # para servir api y entrar en local, revisar config en prod.
     volumes:
     - .:/app
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
+    #depends_on:
+     # migrate:
+      #  condition: service_completed_successfully
     env_file:
       - api.env
     restart: always

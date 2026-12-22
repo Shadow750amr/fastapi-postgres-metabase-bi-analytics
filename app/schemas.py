@@ -23,3 +23,10 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     username: str | None = None
 
+
+class Item(BaseModel):
+    product_id:int
+    product_name:str
+
+
+

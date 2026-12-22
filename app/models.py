@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Mapped,mapped_column,relationship
-from sqlalchemy import ForeignKey,String,func,DateTime,Boolean  # DateTime con T mayuscula xddd
+from sqlalchemy import ForeignKey,String,func,DateTime,Boolean,Numeric  # DateTime con T mayuscula xddd
+from decimal import Decimal
 from .database import Base
 from datetime import datetime
 
@@ -25,14 +26,34 @@ class Email(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str]  = mapped_column(String(30),unique=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"),unique=True)
-    users_join : Mapped["User"] = relationship(back_populates="emails_join")
+    users_join : Mapped["User"] = relationship(back_populates="emails_join") #Mapped con la clase sin list significa 1 a 1
 
 
 
-class Sales(Base):
-    __tablename__= "sales"
-    sale_id: Mapped[str] = mapped_column(primary_key=True)
-    amount : Mapped[int] 
+class Product(Base):
+    __tablename__= "products"
+    product_id: Mapped[int] = mapped_column(primary_key=True)
+    product_name: Mapped[str]
+    order_detail_join : Mapped["OrderDetail"] = relationship(back_populates="products_join") # lo mismo, un producto puede estar varias veces en el detalle de la orden
+
+
+class Order(Base):
+    __tablename__= "orders"
+    order_id: Mapped[int] = mapped_column(primary_key=True)
+    total_amount: Mapped[Decimal] = mapped_column(Numeric(6,3)) 
+    status: Mapped[str]
+    created_at: Mapped[datetime]
+    order_details_join : Mapped[list["OrderDetail"]] = relationship(back_populates="orders_join") # list["OrderDetail"] se traduce a 1 a muchos, 1 orden puede estar varias veces en el detalle de la orden
+
+class OrderDetail(Base):
+    __tablename__ = "order_details"
+    order_detail_id : Mapped[int] = mapped_column(primary_key=True)
+    order_id : Mapped[int] = mapped_column(ForeignKey("orders.order_id"))
+    orders_join: Mapped["Order"] = relationship(back_populates="order_details_join")
+    product_id : Mapped[int] = mapped_column(ForeignKey("products.product_id"))
+    products_join: Mapped["Product"] = relationship(back_populates="order_detail_join")
+    quantity : Mapped[int]
+    unit_price : Mapped[Decimal] = mapped_column(Numeric(6,3))
 
 
 
