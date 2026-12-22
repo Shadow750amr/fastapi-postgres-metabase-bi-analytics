@@ -47,7 +47,7 @@ services:
       migrate:
         condition: service_completed_successfully
     env_file:
-      - .env
+      - api.env
     restart: always
 
   
@@ -75,6 +75,19 @@ services:
       postgres:
         condition: service_healthy
     restart: always
+  
+  redis:
+    image: redis:latest
+    ports:
+      - "127.0.0.1:6379:6379"
+    env_file:
+    - redis.env 
+  
+  workers:
+    build:
+      context: .
+    command: uv run rq worker default --url redis://redis:6379
+
 
 volumes:  #esto permite que se cree el volumen de postgres para persistencia de datos
   postgres_data:

@@ -17,12 +17,14 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # the application crashes without emitting any logs due to buffering.
 ENV PYTHONUNBUFFERED=1
 
+
 WORKDIR /app
 
 # Copy the source code into the container.
 COPY . .
 
 RUN uv sync --locked
+
 
 # Expose the port that the application listens on.
 EXPOSE 8000
