@@ -67,9 +67,8 @@ def read_own_items(current_user: Annotated[User, Depends(get_current_active_user
     return [{"item_id": "Foo", "owner": current_user.name}]
 
 
-@router.get("/{id}")
-def get_users(id:int,db=Depends(get_db)):
-    if not id:
-        return  HTTPException(status_code=401)
-    else:
-        return db.query(User).filter(User.id==id).first()
+@router.get("/id/{name}")
+def get_number(current_user: Annotated[User, Depends(get_current_active_user)],db: Annotated[Session,Depends(get_db)],user:UserCreate):
+    query = db.query(User.id).filter( user.name == name).first()
+    return query
+    
