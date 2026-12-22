@@ -3,7 +3,7 @@ from fastapi import APIRouter,Depends,HTTPException,status
 from fastapi.security import OAuth2PasswordRequestForm
 
 #orm
-from sqlalchemy import text
+from sqlalchemy import text,select
 
 # utilidades varias
 from typing import Annotated
@@ -14,8 +14,8 @@ from datetime import timedelta
 from app.database import get_db
 from app.security import get_password_hash,authenticate_user,create_access_token,get_current_active_user
 from app.config import Settings
-from app.schemas import UserCreate,Token,UserOutput
-from app.models import Email,User
+from app.schemas import UserCreate,Token,UserOutput,Item
+from app.models import Email,User,Product
 from sqlalchemy.orm import Session
 
 
@@ -71,22 +71,19 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
 
 
 
-@router.get("/me")
-async def read_users_me(current_user: Annotated[User, Depends(get_current_active_user)]):  #ojo, tambien puede devolver  -> UserOutput y valida el esquema de salida
-    return current_user
 
 
 
 
-@router.get("/{id}")
-def get_users(id:int,db=Depends(get_db)):
-    if not id:
-        return  HTTPException(status_code=401)
-    else:
-        return db.query(User).filter(User.id==id).first()
+@router.get("/products")
+def add_items_to_basket(db: Annotated[Session,Depends(get_db)]):
+    list_of_items = select(Product)
+    return db.scalars(list_of_items).values()
 
 
 
+
+# redis ejemplo
 @router.post("/orders/producto/{producto}")
 def add_order(producto : str):
     # Encola el trabajo en segundo plano y responde de inmediato
