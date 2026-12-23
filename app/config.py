@@ -7,6 +7,6 @@ class Settings(BaseSettings):
     secret_key: str
     algorithm: str
     access_token_expire_minutes: str
-    db_enviroment: str
+    postgres_enviroment:str
 
-    model_config = SettingsConfigDict(env_file="api.env")
+    model_config = SettingsConfigDict(env_file=".env",extra="ignore")

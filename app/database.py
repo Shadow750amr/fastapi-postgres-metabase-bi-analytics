@@ -1,19 +1,13 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from app.config import Settings
-import os
 
 settings = Settings()
 
-def get_env() -> str:
-    if os.get_env("DB_ENVIROMENT") == "local":
-        return "postgresql+psycopg2://postgres:postgres@localhost:5432/fastapi" #cambiar a @postgres o @localhost segun el enviroment :P
-    elif os.get_env("DB_ENVIROMENT") == "prod":
-        return "postgresql+psycopg2://postgres:postgres@postgres:5432/fastapi" #cambiar a @postgres o @localhost segun el enviroment :P
-    else:
-        raise ValueError("No variables added")
+DATABASE_URL=settings.postgres_enviroment
 
-engine = create_engine(get_env())
+
+engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
