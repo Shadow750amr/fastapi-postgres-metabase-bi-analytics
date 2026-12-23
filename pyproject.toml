@@ -17,6 +17,7 @@ dependencies = [
     "pydantic",
     "redis>=8.2.1",
     "rq>=3.1.0",
+    "requests>=2.34.2",
 ]
 
 [tool.uv]

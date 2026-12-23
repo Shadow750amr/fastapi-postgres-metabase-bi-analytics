@@ -40,20 +40,23 @@ class Product(Base):
 class Order(Base):
     __tablename__= "orders"
     order_id: Mapped[int] = mapped_column(primary_key=True)
+    '''
     total_amount: Mapped[Decimal] = mapped_column(Numeric(6,3)) 
     status: Mapped[str]
     created_at: Mapped[datetime]
+    '''
     order_details_join : Mapped[list["OrderDetail"]] = relationship(back_populates="orders_join") # list["OrderDetail"] se traduce a 1 a muchos, 1 orden puede estar varias veces en el detalle de la orden
 
 class OrderDetail(Base):
     __tablename__ = "order_details"
     order_detail_id : Mapped[int] = mapped_column(primary_key=True)
-    order_id : Mapped[int] = mapped_column(ForeignKey("orders.order_id"))
-    orders_join: Mapped["Order"] = relationship(back_populates="order_details_join")
-    product_id : Mapped[int] = mapped_column(ForeignKey("products.product_id"))
-    products_join: Mapped["Product"] = relationship(back_populates="order_detail_join")
-    quantity : Mapped[int]
-    unit_price : Mapped[Decimal] = mapped_column(Numeric(6,3))
+    order_id : Mapped[int] = mapped_column(ForeignKey("orders.order_id")) #referencia order
+    orders_join: Mapped["Order"] = relationship(back_populates="order_details_join") #join
+    product_id : Mapped[int] = mapped_column(ForeignKey("products.product_id")) #referencia products
+    products_join: Mapped["Product"] = relationship(back_populates="order_detail_join") #join
+    quantity : Mapped[int] # por ell momento manual
+    unit_price : Mapped[Decimal] = mapped_column(Numeric(6,3)) # por ell momento manual
+    
 
 
 
