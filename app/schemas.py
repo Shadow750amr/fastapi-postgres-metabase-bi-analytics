@@ -24,9 +24,15 @@ class TokenData(BaseModel):
     username: str | None = None
 
 
-class Item(BaseModel):
+class OrderData(BaseModel): #es lo que recibe el json de orders/
+    status: list[OrderRequestBody] 
+
+
+class OrderRequestBody(BaseModel): # request body para el post de orders
     product_id:int
-    product_name:str
+    quantity: int
+
+
 
 
 

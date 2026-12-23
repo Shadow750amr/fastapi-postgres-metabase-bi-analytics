@@ -10,10 +10,8 @@ services:
     volumes:
     - postgres_data:/var/lib/postgresql/data #lo maneja el container, para persistir data
     - ./docker/postgres-init/:/docker-entrypoint-initdb.d/ #manda todo lo del init de postgres al bind mount del container. Es para crear la db de metabase
-    environment:
-      POSTGRES_USER: postgres #user
-      POSTGRES_DB: fastapi #db
-      POSTGRES_PASSWORD: postgres #password
+    env_file:
+      - postgres.env
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi"]
       interval: 5s
@@ -27,8 +25,8 @@ services:
       build:
         context: .
       command: uv run alembic upgrade head
-      environment:
-        DATABASE_URL: "postgresql+psycopg2://postgres:postgres@postgres:5432/fastapi"
+      env_file:
+        - api.env
       depends_on:
         postgres:
           condition: service_healthy
@@ -41,13 +39,13 @@ services:
       context: .
     ports:
       - "127.0.0.1:8000:8000" # para servir api y entrar en local, revisar config en prod.
+    env_file:
+      - api.env
     volumes:
     - .:/app
     #depends_on:
      # migrate:
       #  condition: service_completed_successfully
-    env_file:
-      - api.env
     restart: always
 
   

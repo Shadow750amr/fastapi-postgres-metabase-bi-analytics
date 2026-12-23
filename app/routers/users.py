@@ -14,8 +14,8 @@ from datetime import timedelta
 from app.database import get_db
 from app.security import get_password_hash,authenticate_user,create_access_token,get_current_active_user
 from app.config import Settings
-from app.schemas import UserCreate,Token,UserOutput,Item
-from app.models import Email,User,Product
+from app.schemas import UserCreate,Token,UserOutput,OrderRequestBody
+from app.models import Email,User,Order,OrderDetail
 from sqlalchemy.orm import Session
 
 
@@ -74,14 +74,31 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
 
 
 
-
 @router.get("/products")
-def add_items_to_basket(db: Annotated[Session,Depends(get_db)]):
-    list_of_items = select(Product)
-    return db.scalars(list_of_items).values()
+def get_products(db: Annotated[Session,Depends(get_db)]):
+    select_statement = select(Product)
+    return {"products":db.scalars(select_statement).all()} #aca scalar quita la tupla y devuelve registros listos
+    # como iterar: for product in request.json()["products"]: print(product)
+
+@router.post("/orders")
+def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody):
+    data_request_body = Order()
+    db.add(data_request_body)
+    db.flush()
+    other_data = OrderDetail(order_id = request_body.order_id,product_id = request_body.product_id,quantity=request_body.quentity,unit_price=1)
+    db.add(other_data)
+    return other_data
+
+    
 
 
 
+
+
+
+
+
+'''
 
 # redis ejemplo
 @router.post("/orders/producto/{producto}")
@@ -100,3 +117,4 @@ def get_job_status(order_id: str):
         "status": job.get_status(),
         "result": job.return_value(),  # None mientras no termine
     }
+'''
