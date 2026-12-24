@@ -22,7 +22,7 @@ The endpoints are divided (routed) into users, products and orders
 
 With this easy config, we can now login and authenticate users (check app.security for auth flow) and receive orders from de API.
 
-## ERD DIAGRAM
+### ERD DIAGRAM
 Now, talking about modeling, I followed the standard of modeling techniques and this is a 3NF. Here is a quick image of the diagram:
 
 ![alt text](image-1.png)
@@ -53,6 +53,8 @@ Not to be repetitive but the tools are listed below:
 3. SqlAlchemy: Communicates fastapi with sqlite database using ORM approach and contracts. Allows transactions in between tables.
 3. Docker: Containerized application that runs all three services.
 4. Github actions (I haven't defined it yet)
+5. Metabase for visualizations.
+6. Redis and rq for decoupled services like emailing.
 
 
 
