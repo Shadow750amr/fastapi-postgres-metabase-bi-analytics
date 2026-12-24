@@ -1,7 +1,12 @@
-def add_product_to_file(product:str):
-    with open("datos.txt", "w", encoding="utf-8") as file:
-        file.write(product)
+import os
+import resend
 
+resend.api_key = os.environ["RESEND_API_KEY"]
 
-add_product_to_file("taladro")
-
+def send_order_confirmation(order_confirmation:dict):
+    r = resend.Emails.send({
+    "from": "onboarding@resend.dev",
+    "to": "rmarcoa098@gmail.com",
+    "subject": "Hello World",
+    "html": f"<p>Order processed, your order confirmation is <strong>{order_confirmation}</strong>!</p>"
+    })

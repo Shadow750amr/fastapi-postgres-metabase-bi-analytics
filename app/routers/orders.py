@@ -11,7 +11,7 @@ from typing import Annotated
 from app.database import get_db
 from app.config import Settings
 from app.schemas import OrderRequestBody
-from app.models import Order,OrderDetail,Product
+from app.models import Order,OrderDetail
 from sqlalchemy.orm import Session
 
 
@@ -19,10 +19,10 @@ from sqlalchemy.orm import Session
 from redis import Redis
 from rq.job import Job
 from rq import Queue
-from app.tasks import add_product_to_file
+from app.tasks import send_order_confirmation
 
 
-# errores
+# errores / loggers
 
 import logging
 import sys
@@ -36,13 +36,6 @@ logging.basicConfig(
 
 
 
-redis_conn = Redis('redis', 6379)
-q = Queue(connection=redis_conn)
-
-def venta(producto):
-    return producto.upper()
-
-
 # Creamos el router en lugar de usar 'app'
 router = APIRouter(prefix="/orders", tags=["Orders"]) # prefix es para todos los endpoints, tags es para agrupar en doc
 
@@ -51,6 +44,9 @@ router = APIRouter(prefix="/orders", tags=["Orders"]) # prefix es para todos los
 settings = Settings()
 
 
+# creamos la conexion a redis y encolamos con Queue de rq
+redis_conn = Redis('redis', 6379)
+q = Queue(connection=redis_conn)
 
 
 @router.post("",status_code=201)
@@ -66,9 +62,9 @@ def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBo
                             ,quantity=product.quantity
                                 ,unit_price=1)
             db.add(insert)
-
         db.commit() # ojo aca hay que sacar el commit del ciclo for
         logger.info("Order added succesfully.")
+        q.enqueue(send_order_confirmation,order_confirmation=father_class.order_id) #order_confirmation es un parametro y viene de la funcion app.tasks.send_order_confrimation,** revisar args y kwargs
         return {"message": "All items succesfully added.", "your order id is": father_class.order_id}
     except Exception as e:
         db.rollback()

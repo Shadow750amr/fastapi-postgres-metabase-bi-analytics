@@ -89,6 +89,8 @@ services:
   workers:
     build:
       context: .
+    env_file:
+    - .env
     command: uv run rq worker default --url redis://redis:6379
 
 
