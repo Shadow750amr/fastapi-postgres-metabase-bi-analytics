@@ -10,11 +10,22 @@ At the end of the day, the scope of this project is to build an entire applicati
 # How
 FastAPI runs as backend exposing different REST endpoints that accept http methods (in this case GET and POST only). This is important because this is an active service that can receive data from a wide variety of data sources such a poin of sale (POS), ERPs or directly through the terminal.
 
+## Endpoints
+The endpoints are divided (routed) into users, products and orders
+
 | Method | Endpoint | Description | Auth |
 | :--- | :--- | :--- | :---: |
-| `POST` | `/users` | Creation of new user | Not yet |
-| `GET` | `/users/{id}` | List a specific user | Not yet|
+| `POST` | `/users` | Creation of new user | N/A |
+| `POST` | `/users/token` | Get a session token| N/A|
+| `GET` | `/products` | Get all available products | No, but can be|
+| `POST` | `/orders` | Add a new order | No, but can be|
 
+With this easy config, we can now login and authenticate users (check app.security for auth flow) and receive orders from de API.
+
+## ERD DIAGRAM
+Now, talking about modeling, I followed the standard of modeling techniques and this is a 3NF. Here is a quick image of the diagram:
+
+![alt text](image-1.png)
 
 how a user is created through the terminal
 ``` bash
@@ -57,9 +68,9 @@ Working with analytical querys directly in postgres would add some overhead to t
 Still working on it
 ## Modules
 Still working on it
-# ci/cd
+## ci/cd
 Still working on it
-# Containerization
+## Containerization
 Still working on it
 
 
