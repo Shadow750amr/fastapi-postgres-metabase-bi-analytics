@@ -9,13 +9,12 @@ from sqlalchemy import text,select
 from typing import Annotated
 from datetime import timedelta
 
-
 # propias
 from app.database import get_db
 from app.security import get_password_hash,authenticate_user,create_access_token,get_current_active_user
 from app.config import Settings
 from app.schemas import UserCreate,Token,UserOutput,OrderRequestBody
-from app.models import Email,User,Order,OrderDetail
+from app.models import Email,User,Order,OrderDetail,Product
 from sqlalchemy.orm import Session
 
 
@@ -24,6 +23,23 @@ from redis import Redis
 from rq.job import Job
 from rq import Queue
 from app.tasks import add_product_to_file
+
+
+# errores
+
+import logging
+import sys
+
+logger = logging.getLogger(__name__)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+)
+
+
+
+
 
 redis_conn = Redis('redis', 6379)
 q = Queue(connection=redis_conn)
@@ -72,8 +88,6 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
 
 
 
-
-
 @router.get("/products")
 def get_products(db: Annotated[Session,Depends(get_db)]):
     select_statement = select(Product)
@@ -82,12 +96,27 @@ def get_products(db: Annotated[Session,Depends(get_db)]):
 
 @router.post("/orders")
 def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody):
-    data_request_body = Order()
-    db.add(data_request_body)
-    db.flush()
-    other_data = OrderDetail(order_id = request_body.order_id,product_id = request_body.product_id,quantity=request_body.quentity,unit_price=1)
-    db.add(other_data)
-    return other_data
+    logger.info("")
+    father_class = Order() # inicializamos el objeto padre
+    try:
+        for product in request_body.products: #iteramos en cada producto
+            insert = OrderDetail(
+                    orders_join = father_class #inyectamos la relacion del modelo al objeto padre y el insert del order_id se hace solo
+                        ,product_id = product.product_id
+                            ,quantity=product.quantity
+                                ,unit_price=1)
+            db.add(insert)
+
+        db.commit() # ojo aca hay que sacar el commit del ciclo for
+        logger.info("Order added succesfully.")
+    except ValueError:
+        db.rollback()
+        logger.info("The id does not match db")
+        
+        raise HTTPException(status_doe=500,detail="The id does not 2")
+
+
+
 
     
 

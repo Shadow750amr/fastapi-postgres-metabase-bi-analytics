@@ -29,7 +29,6 @@ class Email(Base):
     users_join : Mapped["User"] = relationship(back_populates="emails_join") #Mapped con la clase sin list significa 1 a 1
 
 
-
 class Product(Base):
     __tablename__= "products"
     product_id: Mapped[int] = mapped_column(primary_key=True)
@@ -50,12 +49,16 @@ class Order(Base):
 class OrderDetail(Base):
     __tablename__ = "order_details"
     order_detail_id : Mapped[int] = mapped_column(primary_key=True)
-    order_id : Mapped[int] = mapped_column(ForeignKey("orders.order_id")) #referencia order
-    orders_join: Mapped["Order"] = relationship(back_populates="order_details_join") #join
-    product_id : Mapped[int] = mapped_column(ForeignKey("products.product_id")) #referencia products
-    products_join: Mapped["Product"] = relationship(back_populates="order_detail_join") #join
     quantity : Mapped[int] # por ell momento manual
     unit_price : Mapped[Decimal] = mapped_column(Numeric(6,3)) # por ell momento manual
+    
+    #order
+    order_id : Mapped[int] = mapped_column(ForeignKey("orders.order_id")) #referencia order
+    orders_join: Mapped["Order"] = relationship(back_populates="order_details_join") #join
+
+    #product
+    product_id : Mapped[int] = mapped_column(ForeignKey("products.product_id")) #referencia products
+    products_join: Mapped["Product"] = relationship(back_populates="order_detail_join") #join
     
 
 
