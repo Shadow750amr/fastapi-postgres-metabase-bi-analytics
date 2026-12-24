@@ -57,7 +57,6 @@ Not to be repetitive but the tools are listed below:
 6. Redis and rq for decoupled services like emailing.
 
 
-
 # Challenges of this project
 
 Working with analytical querys directly in postgres would add some overhead to the database, at least not in the beggining but when the system start to grow. Some considerations:
@@ -66,13 +65,46 @@ Working with analytical querys directly in postgres would add some overhead to t
 - Decoupled services, like CDC or streaming services (eg. kafka) may be agood fit when more complex and more advanced BI features are intend to be applied.
 
 
-## Data modeling
-Still working on it
-## Modules
-Still working on it
+
+## Project structure
+The project follows the next structure:
+
+```text
+├── Dockerfile
+├── README.Docker.md
+├── README.md
+├── alembic.ini
+├── app
+│   ├── __init__.py
+│   ├── __pycache__
+│   ├── config.py --- pydantic config settings for env variables
+│   ├── database.py  --- Session maker with try except logic to close connections safely in case of failure
+│   ├── main.py --- app initializign
+│   ├── models.py --- table models (relationships, constraints, data types and structure of the psql tables)
+│   ├── routers --- Folder to store the rerouting and endpoint logic: users,products,orders
+│   ├── schemas.py --- pydantic schemas to received and send data safely with data validation
+│   ├── security.py --- password hashing, token generation and auth with session management for persistance
+│   └── tasks.py --- functions to trigger decoupled services (task generation with redis/rq )
+├── compose.yaml
+├── datos.txt --- just a random file jaja
+├── docker
+│   └── postgres-init
+├── image-1.png
+├── image.png
+├── migrations --- alembic migrations
+│   ├── README
+│   ├── __pycache__
+│   ├── env.py
+│   ├── script.py.mako
+│   └── versions
+├── pyproject.toml
+├── robot.logs
+├── robot.sh
+└── uv.lock
+```
+
+
 ## ci/cd
-Still working on it
-## Containerization
 Still working on it
 
 
