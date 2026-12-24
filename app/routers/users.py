@@ -13,8 +13,8 @@ from datetime import timedelta
 from app.database import get_db
 from app.security import get_password_hash,authenticate_user,create_access_token,get_current_active_user
 from app.config import Settings
-from app.schemas import UserCreate,Token,UserOutput,OrderRequestBody
-from app.models import Email,User,Order,OrderDetail,Product
+from app.schemas import UserCreate,Token
+from app.models import Email,User
 from sqlalchemy.orm import Session
 
 
@@ -33,7 +33,7 @@ import sys
 logger = logging.getLogger(__name__)
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.DEBUG,
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
 )
 
@@ -86,34 +86,6 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
     return Token(access_token=access_token, token_type="bearer")
 
 
-
-
-@router.get("/products")
-def get_products(db: Annotated[Session,Depends(get_db)]):
-    select_statement = select(Product)
-    return {"products":db.scalars(select_statement).all()} #aca scalar quita la tupla y devuelve registros listos
-    # como iterar: for product in request.json()["products"]: print(product)
-
-@router.post("/orders")
-def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody):
-    logger.info("")
-    father_class = Order() # inicializamos el objeto padre
-    try:
-        for product in request_body.products: #iteramos en cada producto
-            insert = OrderDetail(
-                    orders_join = father_class #inyectamos la relacion del modelo al objeto padre y el insert del order_id se hace solo
-                        ,product_id = product.product_id
-                            ,quantity=product.quantity
-                                ,unit_price=1)
-            db.add(insert)
-
-        db.commit() # ojo aca hay que sacar el commit del ciclo for
-        logger.info("Order added succesfully.")
-    except ValueError:
-        db.rollback()
-        logger.info("The id does not match db")
-        
-        raise HTTPException(status_doe=500,detail="The id does not 2")
 
 
 
