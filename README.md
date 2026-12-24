@@ -9,6 +9,7 @@ At the end of the day, the scope of this project is to build an entire applicati
 
 # How
 FastAPI runs as backend exposing different REST endpoints that accept http methods (in this case GET and POST only). This is important because this is an active service that can receive data from a wide variety of data sources such a poin of sale (POS), ERPs or directly through the terminal.
+Footnote: Everything is totally syncronus, and this is intentional.
 
 ## Endpoints
 The endpoints are divided (routed) into users, products and orders
