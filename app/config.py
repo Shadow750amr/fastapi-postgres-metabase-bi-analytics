@@ -3,6 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict #ojo, estas libre
 
 # se define la clase Settings que parsea automaticamente el .env del root de formq que secret_key = SECRET_KEY
 # obivo despues de entra con Settings.secret_key
+    
 class Settings(BaseSettings):
     secret_key: str
     algorithm: str

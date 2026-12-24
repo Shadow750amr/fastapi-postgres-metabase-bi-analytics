@@ -28,9 +28,11 @@ class OrderData(BaseModel): # define el tipo de dato que va recibir el endpoint 
     product_id: int
     quantity: int
 
+
 class OrderRequestBody(BaseModel): # request body para la lista de orders que hereda de orderdata, permite recibir multiples valores
     products: list["OrderData"]
-    comment: str    
+    comment: str   
+    email: str 
 
 
 
