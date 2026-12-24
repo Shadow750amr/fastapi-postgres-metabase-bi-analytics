@@ -7,6 +7,10 @@ from sqlalchemy import text,select
 # utilidades varias
 from typing import Annotated
 
+#variables
+import os
+from dotenv import load_dotenv
+
 # propias
 from app.database import get_db
 from app.config import Settings
@@ -14,41 +18,45 @@ from app.schemas import OrderRequestBody
 from app.models import Order,OrderDetail
 from sqlalchemy.orm import Session
 
-
 # redis
 from redis import Redis
-from rq.job import Job
 from rq import Queue
 from app.tasks import send_order_confirmation
 
-
 # errores / loggers
-
 import logging
 import sys
 
+
+
+
+#------------------routing app-----------------------------
+# Creamos el router en lugar de usar 'app'
+router = APIRouter(prefix="/orders", tags=["Orders"]) # prefix es para todos los endpoints, tags es para agrupar en doc
+
+
+#------------------ loggers------------------------
 logger = logging.getLogger(__name__)
 
 logging.basicConfig(
     level=logging.DEBUG,
-    format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
-)
+    format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",)
 
 
 
-# Creamos el router en lugar de usar 'app'
-router = APIRouter(prefix="/orders", tags=["Orders"]) # prefix es para todos los endpoints, tags es para agrupar en doc
 
-# instanciamos los settings que nos permitan acceder al .env
-
+# instanciamos los settings de pydantic que nos permitan acceder al .env
 settings = Settings()
 
 
+#--------------------- redis / workers ---------------------------
 # creamos la conexion a redis y encolamos con Queue de rq
-redis_conn = Redis('redis', 6379)
+redis_conn = Redis('redis', 6379) # la conexion redis hace referencia al puerto
 q = Queue(connection=redis_conn)
 
 
+
+#--------------------- endpoints app ------------------------------
 @router.post("",status_code=201)
 def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody):
     '''This function add the products to the database creating an order'''
@@ -64,14 +72,14 @@ def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBo
             db.add(insert)
         db.commit() # ojo aca hay que sacar el commit del ciclo for
         logger.info("Order added succesfully.")
-        q.enqueue(send_order_confirmation,order_confirmation=father_class.order_id) #order_confirmation es un parametro y viene de la funcion app.tasks.send_order_confrimation,** revisar args y kwargs
+        q.enqueue(send_order_confirmation,order_confirmation=father_class.order_id,client_email=request_body.email) #order_confirmation es un parametro y viene de la funcion app.tasks.send_order_confrimation,** revisar args y kwargs
         return {"message": "All items succesfully added.", "your order id is": father_class.order_id}
     except Exception as e:
         db.rollback()
         logger.exception("The product does not match products in db.") 
         raise HTTPException(status_code=500,detail="This product does not exist.")
 
-    
+
 
 
 
