@@ -24,13 +24,13 @@ class TokenData(BaseModel):
     username: str | None = None
 
 
-class OrderData(BaseModel): #es lo que recibe el json de orders/
-    status: list[OrderRequestBody] 
-
-
-class OrderRequestBody(BaseModel): # request body para el post de orders
-    product_id:int
+class OrderData(BaseModel): # define el tipo de dato que va recibir el endpoint en orders (para poder pasar una lista de productos)
+    product_id: int
     quantity: int
+
+class OrderRequestBody(BaseModel): # request body para la lista de orders que hereda de orderdata, permite recibir multiples valores
+    products: list["OrderData"]
+    comment: str    
 
 
 
