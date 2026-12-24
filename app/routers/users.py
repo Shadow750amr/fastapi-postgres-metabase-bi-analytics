@@ -17,18 +17,8 @@ from app.schemas import UserCreate,Token
 from app.models import Email,User
 from sqlalchemy.orm import Session
 
-
-# redis
-from redis import Redis
-from rq.job import Job
-from rq import Queue
-from app.tasks import add_product_to_file
-
-
 # errores
-
 import logging
-import sys
 
 logger = logging.getLogger(__name__)
 
@@ -40,12 +30,6 @@ logging.basicConfig(
 
 
 
-
-redis_conn = Redis('redis', 6379)
-q = Queue(connection=redis_conn)
-
-def venta(producto):
-    return producto.upper()
 
 
 # Creamos el router en lugar de usar 'app'
@@ -97,25 +81,3 @@ def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depen
 
 
 
-
-
-'''
-
-# redis ejemplo
-@router.post("/orders/producto/{producto}")
-def add_order(producto : str):
-    # Encola el trabajo en segundo plano y responde de inmediato
-    job = q.enqueue(add_product_to_file,producto)
-    return {"job_id": job.id, "status": job.get_status()}
-
-
-@router.get("/orders/{order_id}")
-def get_job_status(order_id: str):
-    # Consulta el estado y resultado en Redis usando el ID
-    job = Job.fetch(order_id, connection=redis_conn)
-    return {
-        "job_id": job.id,
-        "status": job.get_status(),
-        "result": job.return_value(),  # None mientras no termine
-    }
-'''
