@@ -33,7 +33,7 @@ import sys
 logger = logging.getLogger(__name__)
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.DEBUG,
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
 )
 
@@ -96,7 +96,7 @@ def get_products(db: Annotated[Session,Depends(get_db)]):
 
 @router.post("/orders")
 def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody):
-    logger.info("")
+    logger.info("Adding orders.")
     father_class = Order() # inicializamos el objeto padre
     try:
         for product in request_body.products: #iteramos en cada producto
@@ -109,11 +109,10 @@ def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBo
 
         db.commit() # ojo aca hay que sacar el commit del ciclo for
         logger.info("Order added succesfully.")
-    except ValueError:
+    except Exception as e:
         db.rollback()
-        logger.info("The id does not match db")
-        
-        raise HTTPException(status_doe=500,detail="The id does not 2")
+        logger.exception("The product does not match products in db.") 
+        raise HTTPException(status_code=500,detail="This product does not exist.")
 
 
 
