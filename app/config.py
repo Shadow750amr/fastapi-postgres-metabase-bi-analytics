@@ -5,9 +5,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict #ojo, estas libre
 # obivo despues de entra con Settings.secret_key
     
 class Settings(BaseSettings):
-    secret_key: str
-    algorithm: str
-    access_token_expire_minutes: str
-    postgres_enviroment:str
+    ''' clase para definir y ocnsumir variables del .env (por debajo usa os.environ).
+       ojo, pydantic no reconoce mayusc o minusc pero si se usan en otros modulos, si tiene que venir tal cual se declare en la clase'''
+    secret_key: str #auth
+    algorithm: str #auth
+    access_token_expire_minutes: str #auth
+    ENVIRONMENT: str #middleware
+    ALLOWED_HOSTS: list[str] #middleware
+    ALLOWED_ORIGINS: list[str] #middleware
+
 
     model_config = SettingsConfigDict(env_file=".env",extra="ignore")
