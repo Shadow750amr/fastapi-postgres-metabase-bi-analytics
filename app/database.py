@@ -1,10 +1,11 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-from app.config import Settings
+from dotenv import load_dotenv
+import os
+load_dotenv()
 
-settings = Settings()
 
-DATABASE_URL=settings.postgres_enviroment
+DATABASE_URL=os.environ["POSTGRES_ENVIROMENT"]
 
 
 engine = create_engine(DATABASE_URL,echo=True)
