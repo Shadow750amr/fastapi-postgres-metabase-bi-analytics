@@ -1,5 +1,5 @@
 #fastapi
-from fastapi import APIRouter,Depends,HTTPException,status
+from fastapi import APIRouter,Depends,HTTPException,status,Request
 from fastapi.security import OAuth2PasswordRequestForm
 
 #orm
@@ -16,6 +16,7 @@ from app.config import Settings
 from app.schemas import UserCreate,Token
 from app.models import Email,User
 from sqlalchemy.orm import Session
+from app.limiter import limiter
 
 # errores
 import logging
@@ -42,7 +43,8 @@ settings = Settings()
 # creacion de usuarios, request body lleva user (nombre del usuario), email y password. Genera automaticamente: id (user_id) y date
 # valida que el usuario ya exista (con el email)
 @router.post("",status_code=201)
-def add_usuario(user:UserCreate,db=Depends(get_db)):
+@limiter.limit("5/minute")
+def add_usuario(user:UserCreate,request:Request,db=Depends(get_db)):
     check_for_user = db.query(Email).filter(user.email == Email.email).first()
     if check_for_user:
         raise HTTPException(status_code=409,detail="User already exists in database pls pick another mail")
@@ -55,7 +57,8 @@ def add_usuario(user:UserCreate,db=Depends(get_db)):
 # Lo que hace es que encuentra al usuario en la db, luego toma su contrseña,
 #  le aplica de nuevo el hashing con argon2 y lo compara con el hash guardado, luego suelta el token si el usuario y contrasñea es correcto.
 @router.post("/token")
-def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],db:Session =Depends(get_db)) -> Token:
+@limiter.limit("5/minute")
+def login_for_access_token(request:Request,form_data: Annotated[OAuth2PasswordRequestForm, Depends()],db:Session =Depends(get_db)) -> Token:
     user = authenticate_user(db=db, name=form_data.username, password=form_data.password)
     if not user:
         raise HTTPException(

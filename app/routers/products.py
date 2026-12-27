@@ -1,5 +1,5 @@
 #fastapi
-from fastapi import APIRouter,Depends,HTTPException,status
+from fastapi import APIRouter,Depends,HTTPException,status,Request
 
 #orm
 from sqlalchemy import text,select
@@ -12,10 +12,10 @@ from app.database import get_db
 from app.config import Settings
 from app.models import Product
 from sqlalchemy.orm import Session
+from app.limiter import limiter #rate limiter
 
 
 # errores
-
 import logging
 
 
@@ -37,7 +37,8 @@ settings = Settings()
 
 
 @router.get("")
-def get_products(db: Annotated[Session,Depends(get_db)]):
+@limiter.limit("10/minute") #5 requests por minuto
+def get_products(db: Annotated[Session,Depends(get_db)],request:Request):
     ''' This function returns all the products from the database'''
     select_statement = select(Product)
     return {"products":db.scalars(select_statement).all()} #aca scalar quita la tupla y devuelve registros listos

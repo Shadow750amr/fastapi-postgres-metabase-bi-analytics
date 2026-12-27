@@ -20,6 +20,7 @@ dependencies = [
     "requests>=2.34.2",
     "resend>=2.61.2",
     "python-dotenv>=1.2.4",
+    "slowapi>=0.1.10",
 ]
 
 [tool.uv]
