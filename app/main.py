@@ -1,18 +1,43 @@
+#fastapi
 from fastapi import FastAPI, Request
-from app.routers import users,products,orders
-from fastapi.middleware.cors import CORSMiddleware
+#routers
+from app.routers import users,products,orders #fastapi
+
+# seguridad (corss, middlewares)
+from fastapi.middleware.cors import CORSMiddleware 
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+
+# rate limiter
+
+from slowapi import _rate_limit_exceeded_handler #el handler del error
+from app.limiter import limiter
+from slowapi.errors import RateLimitExceeded # el tipo de error especifico
+
+# variables de entorno
 from app.config import Settings
+
+
+
+# instanciamos settings
+settings = Settings()
+
+# instanciamos la app con docs sin respuesta
+app = FastAPI(docs_url=None if settings.ENVIRONMENT == "production" else "/docs"
+              ,redoc_url=None if settings.ENVIRONMENT == "production" else "/redoc"
+              ,openapi_url=None if settings.ENVIRONMENT == "production" else "/openapi.json",)
+
+
+# le agregamos a la app el limitador
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler) # se para el handler y el tipo de error que arrojara la app en caso de que se llegue al limite
+
+
+
+
 '''
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 '''
-settings = Settings()
-
-
-app = FastAPI(docs_url=None if settings.ENVIRONMENT == "production" else "/docs"
-              ,redoc_url=None if settings.ENVIRONMENT == "production" else "/redoc"
-              ,openapi_url=None if settings.ENVIRONMENT == "production" else "/openapi.json",)
 
 '''
 app.mount("/static", StaticFiles(directory="app/static"), name="static")

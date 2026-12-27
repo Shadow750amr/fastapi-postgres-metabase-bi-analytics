@@ -1,5 +1,5 @@
 #fastapi
-from fastapi import APIRouter,Depends,HTTPException,status
+from fastapi import APIRouter,Depends,HTTPException,Request
 
 #orm
 from sqlalchemy import text,select
@@ -17,6 +17,7 @@ from app.config import Settings
 from app.schemas import OrderRequestBody
 from app.models import Order,OrderDetail
 from sqlalchemy.orm import Session
+from app.limiter import limiter
 
 # redis
 from redis import Redis
@@ -58,7 +59,8 @@ q = Queue(connection=redis_conn)
 
 #--------------------- endpoints app ------------------------------
 @router.post("",status_code=201)
-def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody):
+@limiter.limit("10/minute")
+def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody,request:Request):
     '''This function add the products to the database creating an order'''
     logger.info("Adding orders.")
     father_class = Order() # inicializamos el objeto padre
