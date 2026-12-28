@@ -1,0 +1,26 @@
+name: CI Básico
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  check-app:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar el código
+        uses: actions/checkout@v4
+
+      - name: 2. Instalar uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: 3. Instalar dependencias
+        run: uv sync --frozen
+
+      - name: 4. Verificar sintaxis de Python
+        run: uv run python -m compileall -q app/
