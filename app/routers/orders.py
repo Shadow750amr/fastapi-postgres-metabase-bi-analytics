@@ -60,7 +60,7 @@ q = Queue(connection=redis_conn)
 #--------------------- endpoints app ------------------------------
 @router.post("",status_code=201)
 @limiter.limit("10/minute")
-def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody,request:Request):
+def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBody,request:Request): #ojo, Request es solo para habilitar el rate limiting, no hace nada util
     '''This function add the products to the database creating an order'''
     logger.info("Adding orders.")
     father_class = Order() # inicializamos el objeto padre
@@ -89,23 +89,3 @@ def add_order(db: Annotated[Session,Depends(get_db)],request_body:OrderRequestBo
     
 
 
-'''
-
-# redis ejemplo
-@router.post("/orders/producto/{producto}")
-def add_order(producto : str):
-    # Encola el trabajo en segundo plano y responde de inmediato
-    job = q.enqueue(add_product_to_file,producto)
-    return {"job_id": job.id, "status": job.get_status()}
-
-
-@router.get("/orders/{order_id}")
-def get_job_status(order_id: str):
-    # Consulta el estado y resultado en Redis usando el ID
-    job = Job.fetch(order_id, connection=redis_conn)
-    return {
-        "job_id": job.id,
-        "status": job.get_status(),
-        "result": job.return_value(),  # None mientras no termine
-    }
-'''
