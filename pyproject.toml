@@ -25,3 +25,13 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+
+[tool.ruff]
+line-length = 200
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+# omite solo lo realmente útil (errores de sintaxis/bugs e imports sin usar)
+select = ["E", "F", "B"]
+ignore = ["I001", "TRY201"]

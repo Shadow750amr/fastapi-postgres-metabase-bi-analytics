@@ -1,8 +1,8 @@
-#fastapi
-from fastapi import APIRouter,Depends,HTTPException,status,Request
+# fastapi
+from fastapi import APIRouter, Depends, Request
 
-#orm
-from sqlalchemy import text,select
+# orm
+from sqlalchemy import select
 
 # utilidades varias
 from typing import Annotated
@@ -12,7 +12,7 @@ from app.database import get_db
 from app.config import Settings
 from app.models import Product
 from sqlalchemy.orm import Session
-from app.limiter import limiter #rate limiter
+from app.limiter import limiter  # rate limiter
 
 
 # errores
@@ -28,27 +28,17 @@ logging.basicConfig(
 
 
 # Creamos el router en lugar de usar 'app'
-router = APIRouter(prefix="/products", tags=["Products"]) # prefix es para todos los endpoints, tags es para agrupar en doc
+router = APIRouter(prefix="/products", tags=["Products"])  # prefix es para todos los endpoints, tags es para agrupar en doc
 
 # instanciamos los settings que nos permitan acceder al .env
 
 settings = Settings()
 
 
-
 @router.get("")
-@limiter.limit("10/minute") #5 requests por minuto
-def get_products(db: Annotated[Session,Depends(get_db)],request:Request):
-    ''' This function returns all the products from the database'''
+@limiter.limit("10/minute")  # 5 requests por minuto
+def get_products(db: Annotated[Session, Depends(get_db)], request: Request):
+    """This function returns all the products from the database"""
     select_statement = select(Product)
-    return {"products":db.scalars(select_statement).all()} #aca scalar quita la tupla y devuelve registros listos
+    return {"products": db.scalars(select_statement).all()}  # aca scalar quita la tupla y devuelve registros listos
     # como iterar: for product in request.json()["products"]: print(product)
-
-
-
-
-
-
-    
-
-
