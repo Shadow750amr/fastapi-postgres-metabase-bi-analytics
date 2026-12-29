@@ -1,0 +1,13 @@
+name: fast-api-project-ci-cd
+
+on:
+  pull_request:
+    branches: ["main"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: checkout_code
+      uses: actions/checkout@v4
+
+      

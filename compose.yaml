@@ -1,4 +1,4 @@
-
+name: fastapi-project-compose
 services:
 
   postgres:
