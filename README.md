@@ -82,6 +82,7 @@ The project follows the next structure:
 │   ├── __pycache__
 │   ├── config.py --- pydantic config settings for env variables
 │   ├── database.py  --- Session maker with try except logic to close connections safely in case of failure
+│   ├── limiter.py --- rate limiting logic for all endpoints
 │   ├── main.py --- app initializign
 │   ├── models.py --- table models (relationships, constraints, data types and structure of the psql tables)
 │   ├── routers --- Folder to store the rerouting and endpoint logic: users,products,orders
@@ -107,8 +108,9 @@ The project follows the next structure:
 ```
 
 
-## ci/cd
-Still working on it
+## CI/CD
+
+CI/CD logic will be based on ruff and the correct deployment of dockerfile (still working on it)
 
 
 # Important things to know when working with this repo:
@@ -127,7 +129,7 @@ to verify the schemas and changes to be applied
 ``` bash
 uv run alembic upgrade head
 ```
-to actually apply those changes into postgres
+To actually apply those changes into postgres:
 
 Make sure to check what specific operation is alembic planning to execute by checking the migrations/versions/ specific hash to make sure everything is ok before executing the upgrade head command. Important thing to know is that renamed columns execute a drop column add column statement.
 
