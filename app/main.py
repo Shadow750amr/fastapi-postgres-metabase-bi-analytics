@@ -29,9 +29,7 @@ otra_var = "gola"
 
 # le agregamos a la app el limitador
 app.state.limiter = limiter
-app.add_exception_handler(
-    RateLimitExceeded, _rate_limit_exceeded_handler
-)  # se para el handler y el tipo de error que arrojara la app en caso de que se llegue al limite
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # se para el handler y el tipo de error que arrojara la app en caso de que se llegue al limite
 
 
 """
@@ -54,9 +52,7 @@ async def log_and_security_middleware(request: Request, call_next):
 
     # Falta HSTS (se pasa en prod)
     if settings.ENVIRONMENT == "production":
-        response.headers["Strict-Transport-Security"] = (
-            "max-age=31536000; includeSubDomains"
-        )
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
 
     return response
 

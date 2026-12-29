@@ -18,9 +18,7 @@ from .database import Base
 
 class User(Base):
     __tablename__ = "users"
-    id: Mapped[int] = mapped_column(
-        primary_key=True
-    )  # unique is already set by default
+    id: Mapped[int] = mapped_column(primary_key=True)  # unique is already set by default
     name: Mapped[str] = mapped_column(String(30))
     emails_join: Mapped[list["Email"]] = relationship(back_populates="users_join")
     date: Mapped[datetime] = mapped_column(
@@ -40,18 +38,14 @@ class Email(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(30), unique=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
-    users_join: Mapped["User"] = relationship(
-        back_populates="emails_join"
-    )  # Mapped con la clase sin list significa 1 a 1
+    users_join: Mapped["User"] = relationship(back_populates="emails_join")  # Mapped con la clase sin list significa 1 a 1
 
 
 class Product(Base):
     __tablename__ = "products"
     product_id: Mapped[int] = mapped_column(primary_key=True)
     product_name: Mapped[str]
-    order_detail_join: Mapped["OrderDetail"] = relationship(
-        back_populates="products_join"
-    )  # lo mismo, un producto puede estar varias veces en el detalle de la orden
+    order_detail_join: Mapped["OrderDetail"] = relationship(back_populates="products_join")  # lo mismo, un producto puede estar varias veces en el detalle de la orden
 
 
 class Order(Base):
@@ -74,17 +68,9 @@ class OrderDetail(Base):
     unit_price: Mapped[Decimal] = mapped_column(Numeric(6, 3))  # por ell momento manual
 
     # order
-    order_id: Mapped[int] = mapped_column(
-        ForeignKey("orders.order_id")
-    )  # referencia order
-    orders_join: Mapped["Order"] = relationship(
-        back_populates="order_details_join"
-    )  # join
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.order_id"))  # referencia order
+    orders_join: Mapped["Order"] = relationship(back_populates="order_details_join")  # join
 
     # product
-    product_id: Mapped[int] = mapped_column(
-        ForeignKey("products.product_id")
-    )  # referencia products
-    products_join: Mapped["Product"] = relationship(
-        back_populates="order_detail_join"
-    )  # join
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.product_id"))  # referencia products
+    products_join: Mapped["Product"] = relationship(back_populates="order_detail_join")  # join

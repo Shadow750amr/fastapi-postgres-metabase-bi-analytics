@@ -12,9 +12,7 @@ DATABASE_URL = os.environ["POSTGRES_ENVIROMENT"]
 
 engine = create_engine(DATABASE_URL, echo=True)
 
-SessionLocal = sessionmaker(
-    autocommit=False, autoflush=False, bind=engine, expire_on_commit=False
-)  # expire_on_commit es para no hacer roundtrip a la db para request responses, mejor que flush
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, expire_on_commit=False)  # expire_on_commit es para no hacer roundtrip a la db para request responses, mejor que flush
 
 # esto crea la base de conexion entre las tablas y mis clases de python. Se usa en models
 
