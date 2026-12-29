@@ -9,7 +9,11 @@ jobs:
     steps:
     - name: checkout_code
       uses: actions/checkout@v4
-    - name: list all files
-      run: ls -a
+    - name: prepare uv
+      uses: astral-sh/setup-uv@v5
+    - run: uvx ruff check  
+
+
+      
 
       
